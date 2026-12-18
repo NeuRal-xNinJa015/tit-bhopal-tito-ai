@@ -1,3 +1,12 @@
+import { clientEngine } from './clientEngine.js';
+
+const BUILD_STATIC = import.meta.env.VITE_STATIC_MODE === 'true';
+let runtimeStatic = BUILD_STATIC;
+
+export function isStaticMode() {
+  return runtimeStatic;
+}
+
 async function request(url, options = {}) {
   const res = await fetch(url, options);
   const contentType = res.headers.get('content-type') || '';
@@ -10,77 +19,119 @@ async function request(url, options = {}) {
 }
 
 export const api = {
-  health: () => request('/api/health'),
+  health: async () => {
+    if (runtimeStatic) return clientEngine.health();
+    try {
+      const h = await request('/api/health');
+      if (h && h.brand === 'chalkdesk') return h;
+    } catch {
+      // Static host (e.g. GitHub Pages) — seamlessly switch to client engine
+    }
+    runtimeStatic = true;
+    return clientEngine.health();
+  },
 
-  listDocs: () => request('/api/docs'),
+  listDocs: () => (runtimeStatic ? clientEngine.listDocs() : request('/api/docs')),
 
-  getDoc: (id) => request(`/api/docs/${encodeURIComponent(id)}`),
+  getDoc: (id) =>
+    runtimeStatic ? clientEngine.getDoc(id) : request(`/api/docs/${encodeURIComponent(id)}`),
 
   uploadDoc: (formData) =>
-    request('/api/docs/upload', {
-      method: 'POST',
-      body: formData,
-    }),
+    runtimeStatic
+      ? clientEngine.uploadDoc(formData)
+      : request('/api/docs/upload', {
+          method: 'POST',
+          body: formData,
+        }),
 
   addManualDoc: (payload) =>
-    request('/api/docs/manual', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    }),
+    runtimeStatic
+      ? clientEngine.addManualDoc(payload)
+      : request('/api/docs/manual', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        }),
 
   updateDoc: (id, payload) =>
-    request(`/api/docs/${encodeURIComponent(id)}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    }),
+    runtimeStatic
+      ? clientEngine.updateDoc(id, payload)
+      : request(`/api/docs/${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        }),
 
   deleteDoc: (id) =>
-    request(`/api/docs/${encodeURIComponent(id)}`, {
-      method: 'DELETE',
-    }),
+    runtimeStatic
+      ? clientEngine.deleteDoc(id)
+      : request(`/api/docs/${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+        }),
 
   resetSampleDocs: () =>
-    request('/api/docs/reset-samples', {
-      method: 'POST',
-    }),
+    runtimeStatic
+      ? clientEngine.resetSampleDocs()
+      : request('/api/docs/reset-samples', {
+          method: 'POST',
+        }),
 
   sendChat: (payload, { signal } = {}) =>
-    request('/api/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-      signal,
-    }),
+    runtimeStatic
+      ? clientEngine.sendChat(payload, { signal })
+      : request('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal,
+        }),
 
   sendFeedback: (payload) =>
-    request('/api/feedback', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    }),
+    runtimeStatic
+      ? clientEngine.sendFeedback(payload)
+      : request('/api/feedback', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        }),
+
+  simulateTriage: (payload) =>
+    runtimeStatic
+      ? clientEngine.simulateTriage(payload)
+      : request('/api/triage/simulate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        }),
+
+  metrics: () => (runtimeStatic ? clientEngine.metrics() : request('/api/metrics')),
+
+  clearLogs: () =>
+    runtimeStatic
+      ? clientEngine.clearLogs()
+      : request('/api/logs', {
+          method: 'DELETE',
+        }),
 
   exportLogsUrl: '/api/logs/export',
 
-  simulateTriage: (payload) =>
-    request('/api/triage/simulate', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    }),
-
-  metrics: () => request('/api/metrics'),
-
-  clearLogs: () =>
-    request('/api/logs', {
-      method: 'DELETE',
-    }),
+  exportLogs: () => {
+    if (runtimeStatic) {
+      clientEngine.exportLogsCSV();
+      return;
+    }
+    const a = document.createElement('a');
+    a.href = '/api/logs/export';
+    a.download = 'chalkdesk-audit-log.csv';
+    a.click();
+  },
 
   createPassQR: (payload) =>
-    request('/api/pass/qr', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    }),
+    runtimeStatic
+      ? clientEngine.createPassQR(payload)
+      : request('/api/pass/qr', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        }),
 };

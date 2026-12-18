@@ -33,7 +33,11 @@ Runs locally before spending any Groq tokens:
 - **Tiered Groq Routing**: `qwen/qwen3.8-27b` for fast lookups (low latency, zero hidden reasoning overhead); `openai/gpt-oss-120b` for complex/multi-rule/Hindi queries (automatic fallback to Qwen 27B or local extractive snippet if Groq is unavailable)
 - **2-Turn History Cap** + **Dry-Run Triage Simulator** (0 tokens spent)
 
-## Running Locally
+## Live Demo (GitHub Pages)
+- **URL**: https://neural-xninja015.github.io/tit-bhopal-tito-ai/
+- Runs in **zero-key browser static mode** (all 22 TIT Bhopal docs, guardrails, cross-lingual BM25 retrieval, QR pass generator, and optional browser-only BYOK Groq key in the Guardrails tab — zero API keys committed).
+
+## Running Locally (Full-Stack Groq LPU)
 
 ```bash
 # 1. Install packages

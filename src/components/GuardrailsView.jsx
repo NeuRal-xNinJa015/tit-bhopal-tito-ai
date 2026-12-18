@@ -14,7 +14,8 @@ import {
   ThumbsUp,
   Search,
 } from 'lucide-react';
-import { api } from '../lib/api.js';
+import { api, isStaticMode } from '../lib/api.js';
+import { getSavedByokKey, setSavedByokKey } from '../lib/clientEngine.js';
 import { CATEGORY_LABELS, ROUTE_META } from '../lib/i18n.js';
 
 const SIM_EXAMPLES = [
@@ -56,6 +57,8 @@ export default function GuardrailsView({
 
   const [logSearch, setLogSearch] = useState('');
   const [logRouteFilter, setLogRouteFilter] = useState('all');
+  const [byokInput, setByokInput] = useState(() => getSavedByokKey());
+  const staticMode = isStaticMode();
 
   // Printable QR Helpdesk Pass
   const passSectionRef = useRef(null);
@@ -199,14 +202,14 @@ export default function GuardrailsView({
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <a
-            href={api.exportLogsUrl}
-            download="chalkdesk-audit-log.csv"
+          <button
+            type="button"
+            onClick={() => api.exportLogs()}
             className="cd-btn-ghost px-3 py-1.5 text-[12px] inline-flex items-center gap-1.5"
           >
             <Download className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">CSV</span>
-          </a>
+          </button>
           <button
             type="button"
             onClick={handleClearLogs}
@@ -278,6 +281,41 @@ export default function GuardrailsView({
 
       {/* Zero-Cost Triage Simulator */}
       <section className={`flex-1 min-h-0 overflow-y-auto cd-panel p-5 sm:p-6 space-y-4 ${subTab === 'simulator' ? '' : 'hidden'}`}>
+        {staticMode && (
+          <div className="bg-[#f4f2d1] border border-[#181816] rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center gap-2.5 justify-between">
+            <div className="min-w-0">
+              <p className="text-[12.5px] font-semibold text-[#181816]">
+                GitHub Pages Static Mode — Optional Groq API Key (Browser Only)
+              </p>
+              <p className="text-[11px] text-[#575750]">
+                Leave blank for instant grounded TIT doc answers (0 tokens), or paste your own key to store strictly in localStorage.
+              </p>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <input
+                type="password"
+                value={byokInput}
+                onChange={(e) => setByokInput(e.target.value)}
+                placeholder="gsk_... (optional)"
+                className="cd-pill-input px-3 py-1.5 text-[12px] w-[170px]"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  setSavedByokKey(byokInput);
+                  pushToast({
+                    title: byokInput.trim() ? 'Groq key saved locally' : 'Groq key cleared',
+                    detail: 'Stored in your browser only — never uploaded',
+                    tone: 'accent',
+                  });
+                }}
+                className="cd-btn-dark px-3.5 py-1.5 text-[11.5px]"
+              >
+                Save
+              </button>
+            </div>
+          </div>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <FlaskConical className="w-4 h-4 text-[#181816]" />
