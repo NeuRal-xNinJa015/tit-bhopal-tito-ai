@@ -1,0 +1,474 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #ecebe4;
+  --bg-shell: #f6f5f0;
+  --bg-card: #ffffff;
+  --bg-muted: #e3e2d9;
+  --ink: #181816;
+  --ink-soft: #575750;
+  --ink-muted: #75746c;
+  --dark-bar: #1d1d1b;
+  --dark-pill: #32322f;
+  --accent: #dcd455;
+  --accent-hover: #cfc641;
+  --accent-soft: #f4f2d1;
+  --accent-border: #c2b83e;
+  --line: #d6d5cb;
+  --line-strong: #181816;
+  --font-sans: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  background-color: var(--bg-canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Neo-brutalist + minimalist signature surfaces */
+.cd-panel {
+  background: var(--bg-shell);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+}
+
+.cd-card {
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+
+.cd-card-brutal {
+  background: var(--bg-card);
+  border: 1.5px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.cd-card-active {
+  background: var(--bg-card);
+  border: 1.5px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.cd-btn-accent {
+  background: var(--accent);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  border-radius: 9999px;
+  font-weight: 600;
+  box-shadow: 2px 2px 0 var(--ink);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+  cursor: pointer;
+}
+
+.cd-btn-accent:hover:not(:disabled) {
+  background: var(--accent-hover);
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.cd-btn-accent:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+.cd-btn-accent:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.cd-btn-dark {
+  background: var(--ink);
+  color: #ffffff;
+  border: 1.5px solid var(--ink);
+  border-radius: 9999px;
+  font-weight: 500;
+  transition: opacity 0.15s ease, transform 0.12s ease;
+  cursor: pointer;
+}
+
+.cd-btn-dark:hover:not(:disabled) {
+  opacity: 0.88;
+}
+
+.cd-btn-ghost {
+  background: var(--bg-card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 9999px;
+  font-weight: 500;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+  cursor: pointer;
+}
+
+.cd-btn-ghost:hover:not(:disabled) {
+  border-color: var(--ink);
+  background: #ffffff;
+}
+
+.cd-pill-input {
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: 9999px;
+  color: var(--ink);
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.cd-pill-input:focus {
+  outline: none;
+  border-color: var(--ink);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.cd-toast {
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 6px 20px rgba(24, 24, 22, 0.06);
+}
+
+.cd-toast-accent {
+  background: var(--accent-soft);
+  border: 1.5px solid var(--accent-border);
+  border-radius: 14px;
+  box-shadow: 2px 2px 0 rgba(24, 24, 22, 0.18);
+}
+
+/* Subtle brutalist drafting dot grid only where used */
+.cd-dot-grid {
+  background-image: radial-gradient(rgba(24, 24, 22, 0.12) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Smooth fade-in and slide animations */
+@keyframes cdFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cdPulseDot {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes cdDashFlow {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+@keyframes cdBarGrow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.animate-fade-up {
+  animation: cdFadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-dash-flow {
+  stroke-dasharray: 6 6;
+  animation: cdDashFlow 2.2s linear infinite;
+}
+
+.animate-pulse-dot {
+  animation: cdPulseDot 1.8s ease-in-out infinite;
+}
+
+.animate-bar-grow {
+  transform-origin: left center;
+  animation: cdBarGrow 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Hide scrollbar cleanly for horizontal pill rails */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Crisp brutalist keyboard focus visibility */
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Citation snippet highlight pulse */
+@keyframes cdHighlightPulse {
+  0% {
+    background-color: #dcd455;
+    transform: scale(1.005);
+  }
+  100% {
+    background-color: #f4f2d1;
+    transform: scale(1);
+  }
+}
+
+@keyframes cdSlideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-highlight-pulse {
+  animation: cdHighlightPulse 0.9s ease-out both;
+}
+
+.animate-slide-in-left {
+  animation: cdSlideInLeft 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Tito Mascot & Micro-Interaction Motion */
+@keyframes titoFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes titoThinkTilt {
+  0%, 100% {
+    transform: rotate(-3deg) translateY(-1px);
+  }
+  50% {
+    transform: rotate(3deg) translateY(-3px);
+  }
+}
+
+@keyframes titoHop {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  30% {
+    transform: translateY(-10px) scale(1.06);
+  }
+  65% {
+    transform: translateY(0) scale(0.96);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes titoBlink {
+  0%, 92%, 100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.12);
+  }
+}
+
+@keyframes titoWave {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-22deg);
+  }
+  55% {
+    transform: rotate(12deg);
+  }
+  80% {
+    transform: rotate(-16deg);
+  }
+}
+
+@keyframes titoScan {
+  0%, 100% {
+    transform: translateX(-3px);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes titoOrbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes cdShimmer {
+  0% {
+    background-position: -240px 0;
+  }
+  100% {
+    background-position: 240px 0;
+  }
+}
+
+@keyframes titoPing {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+.tito-float {
+  animation: titoFloat 3.4s ease-in-out infinite;
+}
+
+.tito-think {
+  animation: titoThinkTilt 1.5s ease-in-out infinite;
+}
+
+.tito-hop {
+  animation: titoHop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tito-blink {
+  transform-origin: center;
+  animation: titoBlink 4.6s ease-in-out infinite;
+}
+
+.tito-wave {
+  transform-box: fill-box;
+  transform-origin: 80% 80%;
+  animation: titoWave 1.2s ease-in-out infinite;
+}
+
+.tito-scan {
+  animation: titoScan 1.1s ease-in-out infinite;
+}
+
+.tito-orbit {
+  transform-origin: center;
+  animation: titoOrbit 2.2s linear infinite;
+}
+
+.tito-ping {
+  transform-origin: center;
+  animation: titoPing 1.3s ease-out infinite;
+}
+
+.cd-shimmer {
+  background: linear-gradient(90deg, #efeee7 20%, #f8f7f2 50%, #efeee7 80%);
+  background-size: 480px 100%;
+  animation: cdShimmer 1.4s linear infinite;
+}
+
+/* Tactile brutalist card lift */
+.cd-lift {
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.cd-lift:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 4px 4px 0 var(--ink);
+  border-color: var(--ink);
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .tito-float,
+  .tito-think,
+  .tito-hop,
+  .tito-blink,
+  .tito-wave,
+  .tito-scan,
+  .tito-orbit,
+  .tito-ping,
+  .animate-dash-flow,
+  .animate-pulse-dot,
+  .cd-shimmer {
+    animation: none !important;
+  }
+}
+
+/* Scrollbar minimalism */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cfcec4;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9f9e93;
+}
+
+/* Print only the Helpdesk Pass when printing */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #printable-helpdesk-pass,
+  #printable-helpdesk-pass * {
+    visibility: visible;
+  }
+  #printable-helpdesk-pass {
+    position: fixed;
+    left: 24px;
+    top: 24px;
+    width: 380px;
+    box-shadow: none !important;
+  }
+}

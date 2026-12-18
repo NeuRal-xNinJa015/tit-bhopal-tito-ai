@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+.env.local
+server/data/kb.json
+server/data/logs.json
+server/data/cache.json
+*.log
+.DS_Store
